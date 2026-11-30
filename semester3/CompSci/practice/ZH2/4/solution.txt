@@ -1,0 +1,227 @@
+1. feladat – Többfajtájú szignatúra és termek fajtája
+Egy többfajtájú struktúra feletti elsőrendű logikai nyelv logikán kívüli szimbólumait a következő halmaznégyes definiálja:
+
+<{σ, τ}; {R, S}; {f, g, h}; {0, 1}>
+
+A struktúra szignatúrája a következő:
+
+V1(R) = (τ, σ)
+
+V1(S) = (σ, σ)
+
+V2(f) = (σ, τ; τ)
+
+V2(g) = (τ; σ)
+
+V2(h) = (σ; τ)
+
+V3(0) = (σ)
+
+V3(1) = (τ)
+
+Válassza ki az alábbiak közül a helyes τ fajtájú termeket! Ha egy kifejezés nem helyes term, indokolja röviden, miért hibás; ha más fajtájú term vagy formula, nevezze meg!
+
+a) 0 σ fajtájú term
+
+b) f(0, 1) τ fajtájú term
+
+c) g(h(0)) σ fajtájú term
+
+d) R(1, g(1)) atomi formula
+
+e) f(g(1), h(g(1))) τ fajtájú term
+
+f) h(f(1, 0)) hibás
+
+g) g(1, 0) hibás
+
+h) h(g(f(0, h(0)))) τ fajtájú term
+
+2. feladat – Formulakategóriák (atomi, prím-, literálformula, formula)
+Legyenek a, b, c, ... τ fajtájú, x, y, z, ... σ fajtájú változók az 1. feladatban megadott logikai nyelvben. Mely kategóriába sorolhatók az alábbi kifejezések az atomi formula, prímformula, literálformula és formula közül? (Egy kifejezés több kategóriába is tartozhat.)
+
+V1(R) = (τ, σ)
+V1(S) = (σ, σ)
+V2(f) = (σ, τ; τ)
+V2(g) = (τ; σ)
+V2(h) = (σ; τ)
+V3(0) = (σ)
+V3(1) = (τ)
+
+a) S(x, g(a)) atomi formula, prímformula, literálformula, formula
+
+b) ∀x R(a, x) && !S(x, g(b)) formula
+
+c) !∀b S(g(b), y) literálformula, formula
+
+d) R(h(x), g(a)) atomi formula, prímformula, literálformula, formula
+
+e) ∃z R(f(z, a), x) prímformula, literálformula, formula
+
+f) !∃y (R(a, y) || S(y, z)) literálformula, formula
+
+3. feladat – Szabad, kötött és vegyes változók
+Melyek a szabad, kötött és vegyes változók az alábbi formulában?
+
+∃y ((g(y) = x) && ∀z ((f(x, z) = w) || !∃x (h(x) = z)))
+
+szabad: w
+vegyes: x
+kötött: y, z 
+
+4. feladat – Értéktábla egyfajtájú interpretációban
+Legyen az <{P, Q}, {f, g, h}, {1, 2}> egyfajtájú struktúra szignatúrája a következő:
+
+Y1(P) = 2, Y1(Q) = 1
+
+Y2(f) = 1, Y2(g) = 2, Y2(h) = 1
+
+Tekintsük a nyelv alábbi interpretációját <U, Ipr, Ifn, Iconst>, ahol:
+
+U = {10, 20, 30}
+
+Ipr:
+
+P -> Pi: Pi ig = {(10, 10), (10, 30), (20, 10), (30, 20)}
+
+Q -> Qi: Qi ig = {(20), (30)}
+
+Ifn:
+
+f -> fi: fi(10) = 30, fi(20) = 10, fi(30) = 20
+
+g -> gi: gi(u, v) = v (második projekció)
+
+h -> hi: hi(u) = 10 (konstans függvény)
+
+Iconst:
+
+1 -> 20
+
+2 -> 30
+
+Készítse el a
+(∃x (P(x, y) && !Q(x)) => ∀x P(y, x)) || Q(f(g(1, h(2))))
+formula értéktábláját ebben az interpretációban! (Határozza meg a szabad és kötött változókat, készítse el a szerkezeti fát, és értékelje ki a részformulákat.)
+
+kötött: x
+vegyes:
+szabad: y
+
+(∃x (P(x, y) && !Q(x)) => ∀x P(y, x)) || Q(f(g(1, h(2))))
+                                    /    \
+ ∃x (P(x, y) && !Q(x)) => ∀x P(y, x)     Q(f(g(1, h(2))))
+                    /    \
+ ∃x (P(x, y) && !Q(x))    ∀x P(y, x)
+            |                  |
+    P(x, y) && !Q(x)         P(y, x)
+      /         \
+    P(x, y)    !Q(x)
+
+x | !Q(x)
+10| igaz
+20| hamis
+30| hamis
+
+x | P(x, y = 10) | P(x, y = 20) | P(x, y = 30)
+10| igaz         | hamis        | igaz
+20| igaz         | hamis        | hamis
+30| hamis        | igaz         | hamis
+
+x | P(y = 10, x) | P(y = 20, x) | P(y = 30, x)
+10| igaz         | igaz         | hamis
+20| hamis        | hamis        | igaz
+30| igaz         | hamis        | hamis
+
+x | P(x, y = 10) && !Q(x) | P(x, y = 20) && !Q(x) | P(x, y = 30) && !Q(x)
+10| igaz                  | hamis                 | igaz
+20| hamis                 | hamis                 | hamis
+30| hamis                 | hamis                 | hamis
+
+y | ∀x P(y, x)
+10| hamis
+20| hamis
+30| hamis
+
+y | ∃x (P(x, y) && !Q(x))
+10| igaz
+20| hamis
+30| igaz
+
+Q(f(g(1, h(2)))) = igaz
+
+y | ∃x (P(x, y) && !Q(x)) => ∀x P(y, x)
+10| hamis
+20| igaz
+30| hamis
+
+y | (∃x (P(x, y) && !Q(x)) => ∀x P(y, x)) || Q(f(g(1, h(2))))
+10| igaz
+20| igaz
+30| igaz
+
+5. feladat – KNF és DNF hamishalmaz / igazhalmaz alapján
+Hozza konjuktív normálformára (KNF) a (x => y) && !z formulát a hamishalmazának meghatározásával!
+
+x y z | (x => y) && !z
+i i i | h
+i i h | i
+i h i | h
+i h h | h
+h i i | h
+h i h | i
+h h i | h
+h h h | i
+
+h = {(i, i, i), (i, h, i), (i, h, h), (h, i, i), (h, h, i)}
+
+KNF:
+
+(!x || !y || !z) && (!x || y || !z) && (!x || y || z) && (x || !y || !z) && (x || y || !z)
+
+Hozza diszjunktív normálformára (DNF) ugyanazt a formulát ((x => y) && !z) az igazhalmazának meghatározásával!
+
+i = {(i, i, h), (h, i, h), (h, h, h)}
+
+DNF:
+
+(x && y && !z) || (!x && y && !z) || (!x && !y && !z)
+
+6. feladat – Szemantikus fa és kielégíthetetlenség
+A szemantikus fára való illesztés módszerével igazolja, hogy az alábbi klózhalmaz kielégíthetetlen:
+
+{ Z, !X || Y, !Y || !Z, X || !Y || !Z }
+
+A fa alakját a (X, Y, Z) bázis adja, a klózokat a megadott sorrendben illesztjük a fára. Rajzolja fel a fát, jelölje a lezárásokat, és adja meg a cáfolócsúcsok számát!
+
+Z
+!X || Y
+!Y || !Z
+X || !Y || !Z
+
+         ( )    X/\¬X   ( )
+     ( )Y/\¬Y(x)     ( )Y/\¬Y( )
+    Z/\¬Z   Z/\¬Z   Z/\¬Z   Z/\¬Z
+   (x)(x)  ( )(x)  (x)(x)  ( )(x)
+
+Kielégíthető a klózhalmaz!
+
+7. feladat – Rezolúciós kalkulus
+Igazolja rezolúciós levezetéssel, hogy az alábbi következtetés helyes:
+
+{ p => q, q => r, p || r, !r } |= q
+
+C1 = !p || q
+C2 = !q || r
+C3 = p || r
+C4 = !r
+C5 = !q
+
+C5 és C1
+C6 = !p
+C3 és C6
+C7 = r
+C4 és C7
+üres klóz
+
+kielégíthetetlen

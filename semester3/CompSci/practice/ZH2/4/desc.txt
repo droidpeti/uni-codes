@@ -1,0 +1,110 @@
+1. feladat – Többfajtájú szignatúra és termek fajtája
+Egy többfajtájú struktúra feletti elsőrendű logikai nyelv logikán kívüli szimbólumait a következő halmaznégyes definiálja:
+
+<{σ, τ}; {R, S}; {f, g, h}; {0, 1}>
+
+A struktúra szignatúrája a következő:
+
+V1(R) = (τ, σ)
+
+V1(S) = (σ, σ)
+
+V2(f) = (σ, τ; τ)
+
+V2(g) = (τ; σ)
+
+V2(h) = (σ; τ)
+
+V3(0) = (σ)
+
+V3(1) = (τ)
+
+Válassza ki az alábbiak közül a helyes τ fajtájú termeket! Ha egy kifejezés nem helyes term, indokolja röviden, miért hibás; ha más fajtájú term vagy formula, nevezze meg!
+
+a) 0
+
+b) f(0, 1)
+
+c) g(h(0))
+
+d) R(1, g(1))
+
+e) f(g(1), h(g(1)))
+
+f) h(f(1, 0))
+
+g) g(1, 0)
+
+h) h(g(f(0, h(0))))
+
+2. feladat – Formulakategóriák (atomi, prím-, literálformula, formula)
+Legyenek a, b, c, ... τ fajtájú, x, y, z, ... σ fajtájú változók az 1. feladatban megadott logikai nyelvben. Mely kategóriába sorolhatók az alábbi kifejezések az atomi formula, prímformula, literálformula és formula közül? (Egy kifejezés több kategóriába is tartozhat.)
+
+a) S(x, g(a))
+
+b) ∀x R(a, x) && !S(x, g(b))
+
+c) !∀b S(g(b), y)
+
+d) R(h(x), g(a))
+
+e) ∃z R(f(z, a), x)
+
+f) !∃y (R(a, y) || S(y, z))
+
+3. feladat – Szabad, kötött és vegyes változók
+Melyek a szabad, kötött és vegyes változók az alábbi formulában?
+
+∃y ((g(y) = x) && ∀z ((f(x, z) = w) || !∃x (h(x) = z)))
+
+4. feladat – Értéktábla egyfajtájú interpretációban
+Legyen az <{P, Q}, {f, g, h}, {1, 2}> egyfajtájú struktúra szignatúrája a következő:
+
+Y1(P) = 2, Y1(Q) = 1
+
+Y2(f) = 1, Y2(g) = 2, Y2(h) = 1
+
+Tekintsük a nyelv alábbi interpretációját <U, Ipr, Ifn, Iconst>, ahol:
+
+U = {10, 20, 30}
+
+Ipr:
+
+P -> Pi: Pi ig = {(10, 10), (10, 30), (20, 10), (30, 20)}
+
+Q -> Qi: Qi ig = {(20), (30)}
+
+Ifn:
+
+f -> fi: fi(10) = 30, fi(20) = 10, fi(30) = 20
+
+g -> gi: gi(u, v) = v (második projekció)
+
+h -> hi: hi(u) = 10 (konstans függvény)
+
+Iconst:
+
+1 -> 20
+
+2 -> 30
+
+Készítse el a
+(∃x (P(x, y) && !Q(x)) => ∀x P(y, x)) || Q(f(g(1, h(2))))
+formula értéktábláját ebben az interpretációban! (Határozza meg a szabad és kötött változókat, készítse el a szerkezeti fát, és értékelje ki a részformulákat.)
+
+5. feladat – KNF és DNF hamishalmaz / igazhalmaz alapján
+Hozza konjuktív normálformára (KNF) a (x => y) && !z formulát a hamishalmazának meghatározásával!
+
+Hozza diszjunktív normálformára (DNF) ugyanazt a formulát ((x => y) && !z) az igazhalmazának meghatározásával!
+
+6. feladat – Szemantikus fa és kielégíthetetlenség
+A szemantikus fára való illesztés módszerével igazolja, hogy az alábbi klózhalmaz kielégíthetetlen:
+
+{ Z, !X || Y, !Y || !Z, X || !Y || !Z }
+
+A fa alakját a (X, Y, Z) bázis adja, a klózokat a megadott sorrendben illesztjük a fára. Rajzolja fel a fát, jelölje a lezárásokat, és adja meg a cáfolócsúcsok számát!
+
+7. feladat – Rezolúciós kalkulus
+Igazolja rezolúciós levezetéssel, hogy az alábbi következtetés helyes:
+
+{ p => q, q => r, p || r, !r } |= q
