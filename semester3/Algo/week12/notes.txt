@@ -1,0 +1,118 @@
+1.
+
+Showcase quicksearch, with the folllowing example:
+
+S = ABCADCDEDCDDBEEACCEB
+M = DDBEEAC
+
+Solution
+
+    s    | A B C D E
+Shift[s] | 
+
+    A B C D E
+    8 8 8 8 8
+    _________
+D 1       7
+D 2       6
+B 3   5
+E 4         4
+E 5         3
+A 6 2
+C 7   1
+
+        A B C D E
+next|   2 5 1 6 3
+
+    S    | A B C D E
+Shift[S] | 2 5 1 6 3
+
+_______
+ABCADCDEDCDDBEEACCEB
+       |  |     |||
+DDBEEAC 
+_     
+x  DDBEAC
+   _
+   x    DDBEEAC
+        _
+        xDDBEEAC
+         _______
+          DDBEEAC
+          __
+           x 0 (M doesn't fit) 
+
+Shift[E] = 3
+Shift[D] = 6
+Shift[C] = 1
+Shift[E] = 3
+
+12 comparisons (number of _)
+
+How many comparisons?
+Shift vector sum: 17
+Which charachter has the largest shift? D
+
+2.
+
+Showcase the KMP algorithm using the following example:
+
+S = ABAABABBABABAABABAB
+M = ABABAB
+
+M[j]    |
+  j     |
+next[j] |
+    ^
+    |
+Start substring with the length of j in M, which is also the end substring
+
+in the case of j = 5
+of the ABABA substring
+the ABA substring is the longest, which is also an ending substring
+
+ABABA |
+  ___ |
+  ABA |
+  ___ |
+
+                     /-> ABAB, AB
+M[j]    | A B A B A B
+  j     | 1 2 3 4 5 6
+next[j] | 0 0 1 2 3 4
+
+ABAABABBABABAABABAB
+ABAB
+____
+2  x
+  AB
+   _
+1  x
+    ABABA
+    _____
+2       x
+      ABA
+        _
+2       x
+         A
+         _
+1        x
+         A
+         _
+          ABABAB
+          ______
+              x
+            ABAB
+              x_
+              AB
+              x_
+               ABABAB
+               ______
+
+26 comparisons
+
+2 * (n-m) worst case scenario
+
+j - next[j]
+
+If no letters match, then shift by 1
