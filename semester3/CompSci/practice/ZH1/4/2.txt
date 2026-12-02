@@ -1,0 +1,228 @@
+∋
+⊆
+∀
+∃
+
+1. Prím
+
+A && B
+
+A:
+
+a
+!∃d(x + d = 0)
+
+b
+!∃d(x + d = s(0))
+
+c
+∃d(x + d = s(0))
+
+d
+!(x = 0) && !(x = 1)
+
+b
+
+B:
+
+a
+∀q(∃i(q * i = x) => (s(0) = q || x = q))
+
+b
+∀a∀b(∃i(i * x = a * b) || ∃j(j * x = a) && ∃k(k * x = b))
+
+c
+∀a(∃q(q * a = x) => (a = x || x = s(0)))
+
+d
+∀a(∃q(q * x = a) => (a = x || a = s(0)))
+
+a
+
+2.
+
+(!(!(P && !Q) && (!S && R)) => (!T || Z))
+                    /           \
+ !(!(P && !Q) && (!S && R))    !T || Z
+              |                 |    |
+   !(P && !Q) && (!S && R)     !T    Z
+           /        \           |
+   !(P && !Q)    !S && R        T
+        |          /  \
+    P && !Q      !S    R
+    |     |       |
+    P    !Q       S
+          |
+          Q
+
+logikai összetettség? 10
+
+Hány részformula? 18
+
+Szerkezeti fa magassága? 6
+
+Fő összekötő? =>
+
+3.
+
+Egyszerűsítse:
+
+(D => !X) && (!X => !D) || P && Q && D || P && !X && D || !P && !Q && !D || !P && !Q || !(!Q || !D)
+
+((D => !X) && (!X => !D)) || (P && Q && D) || (P && !X && D) || (!P && !Q && !D) || (!P && !Q) || !(!Q || !D)
+
+((!D || !X) && (X || !D)) || (P && Q && D) || (P && !X && D) || (!P && !Q && !D) || (!P && !Q) || (Q && D)
+   x     y      z     x
+
+(x || y) && (x || z) = x || (y && z)
+(x && y) || (x && z) = x && (y || z)
+
+((!D || !X) && (X || !D))
+(!D || (!X && X))
+
+!D || (P && Q && D) || (P && !X && D) || (!P && !Q && !D) || (!P && !Q) || (Q && D)
+
+x && (x || y) = x
+x || (x && y) = x
+x || (!x && y) = x || y
+
+!D || ((P && Q) || !D) || ((P && !X) || !D) || (!P && !Q) || Q
+
+!D || (P && Q) || !D || (P && !X) || !D || (!P && !Q) || Q
+
+!D || (P && Q) || (P && !X) || (!P && !Q) || Q
+
+!D || (P && !X) || !P || Q
+
+!D || !X || !P || Q
+
+!P || !X || Q || !D
+
+P => (X => (!Q => !D))
+
+P => X => !Q => !D
+
+4.
+
+a:
+
+hagyja el a lehető legtöbb zárójelet:
+
+(((!X && !Z) => Y) => !((Z && Y) => !(!Y && X)))
+((!X && !Z) => Y) => !((Z && Y) => !(!Y && X))
+((!X && !Z) => Y) => !(Z && Y => !(!Y && X))
+(!X && !Z => Y) => !(Z && Y => !(!Y && X))
+
+N > É > V > I
+
+3
+
+b:
+
+Zárójelezze teljesen:
+
+!(Y && X && Y && Z) => !(Y || (Z => !X))
+
+(!(Y && (X && (Y && Z))) => !(Y || (Z => !X)))
+
+6
+
+5.
+
+Igazságtábla, Ítéletfa
+
+((Y || X) => !Z) || ((Y && Z) || (Y => X))
+
+X Y Z | (Y && Z) || (Y => X)
+i i i | i
+i i h | i
+i h i | i
+i h h | i
+h i i | i
+h i h | h
+h h i | i
+h h h | i
+
+X Y Z | (Y || X) => !Z
+i i i | h
+i i h | i
+i h i | h
+i h h | i
+h i i | h
+h i h | i
+h h i | i
+h h h | i
+
+X Y Z | ((Y || X) => !Z) || ((Y && Z) || (Y => X))
+i i i | i 
+i i h | i 
+i h i | i 
+i h h | i 
+h i i | i 
+h i h | i
+h h i | i
+h h h | i
+
+Fa, hamis halmaz:
+
+Elágazás: Ha elég az egyiknek igaznak / hamisnak lennie
+X || Y i
+X && Y h
+
+a && b h
+a || b i
+
+((Y || X) => !Z) || ((Y && Z) || (Y => X))
+
+(!(Y || X) || !Z) || ((Y && Z) || (!Y || X)) h
+                   |
+            !(Y || X) || !Z h       
+            (Y && Z) || (!Y || X) h
+                   |
+                !(Y || X) h
+                !Z h   
+                Y && Z h
+                !Y || X h
+                   |
+                Y || X i
+                Z i
+                Y && Z h
+                !Y h
+                X h
+               /    \
+            Y i      X i
+           /    \     |
+         Y h    Z h   x
+          |     |
+          x     x
+
+
+Hány érték igaz? 8
+Hány ellentmondásra vezet a hamishalmaz ítéletfája? 3
+Tautológia? Igen
+
+6.
+
+ezekből melyik implikációs formula: a, d
+
+! > && > || > =>
+
+a: R && Q || !P => !P
+b: !!!Q
+c: R || R => !Q! || R
+d: Q || P => !R || P
+e: (P => R) && Q ||(!R => R)
+f: (R || !P) =>=> !(R || P)
+g: !P || !R
+h: !(Q || P) 
+
+ezekből melyik diszjunkciós formula: k, o
+
+i: !!!R
+j: !P && !R
+k: (P => R) && R || (!Q => R)
+l: ((P || Q => R && Q)
+m: !((R || Q) => Q) && Q
+n: P || P => !R || P
+o: (R => !R || R) || (!Q && P) && Q
+p: (R || !P) =>=> !(P || P)
