@@ -63,3 +63,43 @@ Tudomásul veszem, hogy a személyes szóbeli kódvédésen a kód minden egyes 
 - [x] Játékállás mentése és visszatöltése localStorage segítségével
 - [x] A 3-5 perces narrált bemutató videó feltöltve és megosztható OneDrive linken
 - [x] Online deployment, a program elérhető valamilyen online platformon, ennek elérhetőségét feltüntettem itt a README.md file elején
+
+
+---
+
+
+## Backend (2. beadandó — full-stack bővítés)
+
+### Architektúra
+
+- `api/*.php` — JSON végpontok, minden fájl `declare(strict_types=1);` módban fut.
+- `api/lib/` — közös modulok: `bootstrap.php` (munkamenet, fejlécek, hibakezelés), `http.php` (válaszok, JSON-olvasás, CSRF), `auth.php` (munkamenet és felhasználók), `storage.php` (zárolt JSON-tárolás), `validation.php` (bemenet-ellenőrzés), `saves.php` (tulajdonosi ellenőrzés).
+- `data/` — felhasználók, ranglista és játékállások JSON-fájlokban. A fájlok `.json.php` végződésűek, és egy `exit` sorral kezdődnek, ezért a webszerver akkor sem adja ki a tartalmukat, ha az `.htaccess` nem érvényesül.
+- A kliens (`js/app.js`) `fetch()` hívásokkal, oldalújratöltés nélkül kommunikál a szerverrel. A `js/state.js` változatlan, a `js/render.js` csak a fiókfelület kirajzolásával bővült.
+
+### Végpontok
+
+| Végpont | Metódus | Leírás | Státuszkódok |
+| --- | --- | --- | --- |
+| `api/session.php` | GET | Bejelentkezési állapot, jogosultságok, CSRF-token | 200 |
+| `api/register.php` | POST | Új fiók létrehozása és belépés | 201, 400, 403, 409 |
+| `api/login.php` | POST | Belépés `password_verify()`-vel | 200, 400, 401, 403 |
+| `api/logout.php` | POST | Munkamenet lezárása | 200, 403 |
+| `api/scoreboard.php?level=easy` | GET | Pályánkénti ranglista (hibátlan, majd leggyorsabb elöl) | 200, 400 |
+| `api/scoreboard.php` | POST | Teljesítés beküldése (bejelentkezve) | 201, 400, 401, 403 |
+| `api/state.php` | GET / POST / DELETE | A bejelentkezett diszpécser mentésének betöltése, mentése, törlése | 200, 201, 400, 401, 403, 404 |
+
+### Biztonság
+
+- `session_regenerate_id(true)` belépéskor, kijelentkezéskor `$_SESSION = [];` és `session_destroy();`.
+- `password_hash(..., PASSWORD_DEFAULT)` és `password_verify()`, a jelszó sosem kerül tárolásra nyílt szövegként.
+- Munkamenet-süti: `HttpOnly`, `SameSite=Lax`, HTTPS esetén `Secure`, az alkalmazás mappájára korlátozott útvonallal.
+- CSRF-védelem: minden módosító kérés `X-CSRF-Token` fejlécet igényel, amelyet a `session.php` ad.
+- Tulajdonosi ellenőrzés: a mentés a bejelentkezett felhasználó azonosítójához kötött, idegen mentés elérése 403-at ad.
+- Bemenet-ellenőrzés típus és tartomány szerint (felhasználónév, pálya, idő, hibapont, teljes játékállás-szerkezet), a megjelenített nevek `htmlspecialchars(..., ENT_QUOTES, 'UTF-8')` védelmet kapnak.
+
+### Futtatás és telepítés
+
+- Helyben: `php -S localhost:8000 -t .` a projekt gyökeréből, majd `http://localhost:8000`.
+- Tárhelyen: az egész mappát fel kell tölteni PHP 8.5-képes tárhelyre (pl. ELTE Caesar), HTTPS alatt. A `data/` mappának írhatónak kell lennie a webszerver számára (pl. `chmod 775 data`).
+- Vendégként is lehet játszani: ilyenkor a mentés és az eredmények a böngésző `localStorage`-ában maradnak. Bejelentkezve a mentés a szerverre és a helyi tartalékba is megtörténik, az eredmény az online ranglistára kerül.

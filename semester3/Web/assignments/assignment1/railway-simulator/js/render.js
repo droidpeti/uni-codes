@@ -593,3 +593,39 @@ export function renderLeaderboard(levelId, entries) {
     body.append(row);
   });
 }
+
+let renderedAuthUser = null;
+
+export function renderAuth(session) {
+  const user = session?.user ?? null;
+  const loggedIn = user !== null;
+  const nameInput = select('#player-name');
+  select('#auth-guest').hidden = loggedIn;
+  select('#auth-user').hidden = !loggedIn;
+  setText('#auth-user-name', loggedIn ? user.username : '');
+  nameInput.readOnly = loggedIn;
+  if (loggedIn) {
+    nameInput.value = user.username;
+  } else if (renderedAuthUser !== null) {
+    nameInput.value = '';
+  }
+  renderedAuthUser = loggedIn ? user.username : null;
+}
+
+export function renderAuthMode(mode) {
+  const registering = mode === 'register';
+  for (const tab of document.querySelectorAll('[data-action="auth-tab"]')) {
+    const active = tab.dataset.mode === mode;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-pressed', String(active));
+  }
+  setText('#auth-submit', registering ? 'Regisztráció' : 'Belépés');
+  select('#auth-password').autocomplete = registering ? 'new-password' : 'current-password';
+}
+
+export function setAuthMessage(text, success = false) {
+  for (const selector of ['#auth-message', '#auth-user-message']) {
+    setText(selector, text);
+    select(selector).classList.toggle('ok', success);
+  }
+}

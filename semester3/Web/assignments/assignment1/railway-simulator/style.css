@@ -453,3 +453,26 @@ li {
   margin-bottom: 18px;
   color: #c9d1dd;
 }
+
+.auth-card .board-tabs {
+  margin-bottom: 14px;
+}
+
+.auth-card .hint {
+  margin: 12px 0 0;
+  color: #9aa6b8;
+  font-size: 0.85rem;
+}
+
+.auth-card .menu-message.ok {
+  color: #34c759;
+}
+
+.auth-user-line {
+  margin-bottom: 8px;
+}
+
+.field input[readonly] {
+  opacity: 0.7;
+  cursor: not-allowed;
+}

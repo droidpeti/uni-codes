@@ -16,6 +16,41 @@
 
       <div class="menu-grid">
         <div class="menu-column">
+          <section id="auth-card" class="card auth-card" aria-labelledby="auth-title">
+            <h2 id="auth-title">Diszpécser fiók</h2>
+
+            <div id="auth-guest">
+              <div class="board-tabs" role="group" aria-label="Fiók művelet">
+                <button class="tab active" type="button" data-action="auth-tab" data-mode="login" aria-pressed="true">Belépés</button>
+                <button class="tab" type="button" data-action="auth-tab" data-mode="register" aria-pressed="false">Regisztráció</button>
+              </div>
+
+              <form id="auth-form" novalidate>
+                <label class="field">
+                  <span>Felhasználónév</span>
+                  <input id="auth-username" name="username" type="text" maxlength="24" autocomplete="username" required>
+                </label>
+                <label class="field">
+                  <span>Jelszó</span>
+                  <input id="auth-password" name="password" type="password" maxlength="72" autocomplete="current-password" required>
+                </label>
+                <p id="auth-message" class="menu-message" role="status" aria-live="polite"></p>
+                <button id="auth-submit" class="btn btn-primary" type="submit">Belépés</button>
+              </form>
+
+              <p class="hint">Vendégként is játszhatsz, de az online dicsőséglista és a szerveroldali mentés csak bejelentkezve érhető el.</p>
+            </div>
+
+            <div id="auth-user" hidden>
+              <p class="auth-user-line">Bejelentkezve: <strong id="auth-user-name"></strong></p>
+              <p id="auth-user-message" class="menu-message" role="status" aria-live="polite"></p>
+              <div class="button-row">
+                <button class="btn" type="button" data-action="logout">Kijelentkezés</button>
+                <button class="btn" type="button" data-action="delete-save">Szerveren tárolt mentés törlése</button>
+              </div>
+            </div>
+          </section>
+
           <form id="start-form" class="card" novalidate autocomplete="off">
             <h2>Új szimuláció</h2>
 

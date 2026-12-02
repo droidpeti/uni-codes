@@ -18,10 +18,13 @@ import {
   drawGame,
   formatTime,
   hideModal,
+  renderAuth,
+  renderAuthMode,
   renderHud,
   renderLeaderboard,
   resetHudCache,
   select,
+  setAuthMessage,
   setMenuMessage,
   showModal,
   showScreen
@@ -32,8 +35,17 @@ const NOTICE_DURATION = 3200;
 const MAX_NAME_LENGTH = 24;
 const BOARD_SIZE = 10;
 
+const API = {
+  session: './api/session.php',
+  register: './api/register.php',
+  login: './api/login.php',
+  logout: './api/logout.php',
+  scoreboard: './api/scoreboard.php',
+  state: './api/state.php'
+};
+
 const STORAGE_KEYS = {
-  save: 'railDispatcher.save',
+  save: (owner) => `railDispatcher.save.${owner}`,
   board: (levelId) => `railDispatcher.board.${levelId}`
 };
 
@@ -44,11 +56,87 @@ const app = {
   frameId: 0,
   endHandled: false,
   notice: null,
-  boardLevelId: LEVELS[0].id
+  boardLevelId: LEVELS[0].id,
+  user: null,
+  csrf: '',
+  authMode: 'login',
+  saving: false
 };
 
 let canvas = null;
 let context = null;
+
+class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+async function request(url, options = {}, retried = false) {
+  const method = options.method ?? 'GET';
+  const headers = { Accept: 'application/json' };
+  const init = { method, headers, credentials: 'same-origin' };
+
+  if (method !== 'GET') {
+    if (!app.csrf) {
+      await refreshSession();
+    }
+    headers['X-CSRF-Token'] = app.csrf;
+  }
+  if (options.body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(options.body);
+  }
+
+  let response;
+  try {
+    response = await fetch(url, init);
+  } catch (error) {
+    console.error(`Network request failed: ${url}`, error);
+    throw new ApiError('A szerver nem érhető el.', 0);
+  }
+
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch (error) {
+    console.error(`Response is not valid JSON: ${url}`, error);
+  }
+
+  if (response.status === 403 && method !== 'GET' && !retried) {
+    await refreshSession();
+    return request(url, options, true);
+  }
+  if (!response.ok) {
+    throw new ApiError(payload?.hiba ?? 'Sikertelen szerveroldali művelet.', response.status);
+  }
+  return payload;
+}
+
+async function refreshSession() {
+  try {
+    const data = await request(API.session);
+    app.csrf = typeof data?.csrf === 'string' ? data.csrf : '';
+    app.user = data?.authenticated === true && data.user ? data.user : null;
+  } catch (error) {
+    console.error('Session refresh failed', error);
+    app.csrf = '';
+    app.user = null;
+  }
+  renderAuth({ user: app.user });
+}
+
+async function handleSessionLoss(error) {
+  if (error instanceof ApiError && error.status === 401) {
+    await refreshSession();
+    notify('A munkamenet lejárt, jelentkezz be újra.');
+    setAuthMessage('A munkamenet lejárt, jelentkezz be újra.');
+    return true;
+  }
+  return false;
+}
 
 function readStorage(key) {
   try {
@@ -70,6 +158,18 @@ function writeStorage(key, value) {
   }
 }
 
+function removeStorage(key) {
+  try {
+    window.localStorage.removeItem(key);
+  } catch (error) {
+    console.error(`Storage remove failed for ${key}`, error);
+  }
+}
+
+function saveOwner() {
+  return app.user ? `user.${app.user.username.toLowerCase()}` : 'guest';
+}
+
 function isValidEntry(entry) {
   return (
     entry !== null &&
@@ -85,7 +185,7 @@ function compareEntries(a, b) {
   return Number(a.errors > 0) - Number(b.errors > 0) || a.time - b.time || a.errors - b.errors;
 }
 
-function loadBoard(levelId) {
+function loadLocalBoard(levelId) {
   const data = readStorage(STORAGE_KEYS.board(levelId));
   if (!Array.isArray(data)) {
     return [];
@@ -93,24 +193,66 @@ function loadBoard(levelId) {
   return data.filter(isValidEntry).sort(compareEntries);
 }
 
-function recordResult(game) {
-  const entries = loadBoard(game.levelId);
-  const entry = {
-    name: game.playerName,
-    time: Math.round(game.time * 10) / 10,
-    errors: game.errors,
-    date: new Date().toISOString()
-  };
+function storeLocalResult(levelId, entry) {
+  const entries = loadLocalBoard(levelId);
   entries.push(entry);
   entries.sort(compareEntries);
   const trimmed = entries.slice(0, BOARD_SIZE);
-  const stored = writeStorage(STORAGE_KEYS.board(game.levelId), trimmed);
-  const rank = trimmed.indexOf(entry);
-  return { stored, rank: rank === -1 ? null : rank + 1 };
+  const stored = writeStorage(STORAGE_KEYS.board(levelId), trimmed);
+  const index = trimmed.indexOf(entry);
+  return { stored, rank: index === -1 ? null : index + 1 };
 }
 
-function refreshBoard() {
-  renderLeaderboard(app.boardLevelId, loadBoard(app.boardLevelId));
+function markLocal(entries) {
+  return entries.map((entry) => ({ ...entry, name: `${entry.name} (helyi)` }));
+}
+
+async function loadBoardEntries(levelId) {
+  const local = markLocal(loadLocalBoard(levelId));
+  try {
+    const data = await request(`${API.scoreboard}?level=${encodeURIComponent(levelId)}&limit=${BOARD_SIZE}`);
+    const remote = Array.isArray(data?.entries) ? data.entries.filter(isValidEntry) : [];
+    return [...remote, ...local].sort(compareEntries).slice(0, BOARD_SIZE);
+  } catch (error) {
+    console.error('Loading the online leaderboard failed', error);
+    return local;
+  }
+}
+
+async function refreshBoard() {
+  const levelId = app.boardLevelId;
+  try {
+    renderLeaderboard(levelId, markLocal(loadLocalBoard(levelId)));
+    const entries = await loadBoardEntries(levelId);
+    if (levelId === app.boardLevelId) {
+      renderLeaderboard(levelId, entries);
+    }
+  } catch (error) {
+    console.error('Leaderboard refresh failed', error);
+  }
+}
+
+async function recordResult(game) {
+  const time = Math.round(game.time * 10) / 10;
+  if (app.user) {
+    try {
+      const data = await request(API.scoreboard, {
+        method: 'POST',
+        body: { levelId: game.levelId, time, errors: game.errors }
+      });
+      return { where: 'server', rank: data?.rank ?? null };
+    } catch (error) {
+      console.error('Submitting the result to the server failed', error);
+      await handleSessionLoss(error);
+    }
+  }
+  const local = storeLocalResult(game.levelId, {
+    name: game.playerName,
+    time,
+    errors: game.errors,
+    date: new Date().toISOString()
+  });
+  return { where: local.stored ? 'local' : 'none', rank: local.rank };
 }
 
 function notify(text) {
@@ -167,7 +309,7 @@ function startGame(game) {
 }
 
 function handleStart() {
-  const name = readPlayerName();
+  const name = app.user ? app.user.username : readPlayerName();
   if (!name) {
     setMenuMessage('A játék indításához add meg a neved!');
     select('#player-name').focus();
@@ -177,17 +319,96 @@ function handleStart() {
   startGame(createGame(readSelectedLevel(), name));
 }
 
-function handleLoad() {
-  const data = readStorage(STORAGE_KEYS.save);
+async function handleAuthSubmit() {
+  const username = select('#auth-username').value.trim();
+  const password = select('#auth-password').value;
+  if (!username || !password) {
+    setAuthMessage('Add meg a felhasználónevet és a jelszót.');
+    return;
+  }
+  const registering = app.authMode === 'register';
+  const submit = select('#auth-submit');
+  submit.disabled = true;
+  try {
+    const data = await request(registering ? API.register : API.login, {
+      method: 'POST',
+      body: { username, password }
+    });
+    app.csrf = typeof data?.csrf === 'string' ? data.csrf : app.csrf;
+    app.user = data?.user ?? null;
+    select('#auth-username').value = '';
+    select('#auth-password').value = '';
+    renderAuth({ user: app.user });
+    setAuthMessage(registering ? 'Sikeres regisztráció, be is léptél.' : 'Sikeres belépés.', true);
+    refreshBoard();
+  } catch (error) {
+    console.error('Authentication failed', error);
+    setAuthMessage(error instanceof ApiError ? error.message : 'Váratlan hiba történt.');
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+async function handleLogout() {
+  try {
+    await request(API.logout, { method: 'POST' });
+  } catch (error) {
+    console.error('Logout request failed', error);
+  }
+  await refreshSession();
+  setAuthMessage('Kijelentkeztél.', true);
+  refreshBoard();
+}
+
+async function handleDeleteSave() {
+  if (!app.user) {
+    return;
+  }
+  removeStorage(STORAGE_KEYS.save(saveOwner()));
+  try {
+    await request(API.state, { method: 'DELETE' });
+    setAuthMessage('A mentett játékállás törölve.', true);
+  } catch (error) {
+    console.error('Deleting the save failed', error);
+    if (error instanceof ApiError && error.status === 404) {
+      setAuthMessage('Nincs törölhető mentés a szerveren.');
+    } else if (!(await handleSessionLoss(error))) {
+      setAuthMessage(error instanceof ApiError ? error.message : 'A törlés nem sikerült.');
+    }
+  }
+}
+
+async function handleLoad() {
+  let data = null;
+  let source = 'local';
+  if (app.user) {
+    try {
+      const payload = await request(API.state);
+      data = payload?.state ?? null;
+      source = 'server';
+    } catch (error) {
+      if (!(error instanceof ApiError) || error.status !== 404) {
+        console.error('Loading the server save failed', error);
+      }
+      await handleSessionLoss(error);
+    }
+  }
+  if (!data) {
+    data = readStorage(STORAGE_KEYS.save(saveOwner()));
+    source = 'local';
+  }
   if (!data) {
     setMenuMessage('Nincs elmentett játékállás.');
     return;
   }
   try {
     const game = restoreGame(data);
+    if (app.user) {
+      game.playerName = app.user.username;
+    }
     setMenuMessage('');
     startGame(game);
-    notify('Játékállás betöltve.');
+    notify(source === 'server' ? 'Játékállás betöltve a szerverről.' : 'Játékállás betöltve a helyi tárolóból.');
   } catch (error) {
     console.error('Loading the saved game failed', error);
     if (error instanceof GameStateError) {
@@ -198,18 +419,42 @@ function handleLoad() {
   }
 }
 
-function saveGame() {
+async function saveGame() {
   const game = app.game;
   if (!game || game.status !== 'running') {
     notify('Csak futó játékállás menthető.');
     return;
   }
+  if (app.saving) {
+    return;
+  }
+  app.saving = true;
   try {
-    const stored = writeStorage(STORAGE_KEYS.save, serializeGame(game));
-    notify(stored ? 'Játékállás elmentve.' : 'A mentés nem sikerült: a böngészőtár nem elérhető.');
+    const snapshot = serializeGame(game);
+    const localStored = writeStorage(STORAGE_KEYS.save(saveOwner()), snapshot);
+    if (!app.user) {
+      notify(localStored
+        ? 'Játékállás elmentve ezen a gépen. Bejelentkezve a szerverre is menthetsz.'
+        : 'A mentés nem sikerült: a böngészőtár nem elérhető.');
+      return;
+    }
+    try {
+      await request(API.state, { method: 'POST', body: { state: snapshot } });
+      notify('Játékállás elmentve a szerverre.');
+    } catch (error) {
+      console.error('Saving to the server failed', error);
+      const lost = await handleSessionLoss(error);
+      if (!lost) {
+        notify(localStored
+          ? 'A szerver nem érhető el: a játékállás csak ezen a gépen mentődött.'
+          : 'A mentés nem sikerült.');
+      }
+    }
   } catch (error) {
     console.error('Saving the game failed', error);
     notify('A mentés nem sikerült.');
+  } finally {
+    app.saving = false;
   }
 }
 
@@ -237,7 +482,7 @@ function returnToMenu() {
   refreshBoard();
 }
 
-function handleGameEnd(game) {
+async function handleGameEnd(game) {
   app.endHandled = true;
   const actions = [
     { label: 'Újrapróbálom', action: 'reset', primary: true },
@@ -252,17 +497,25 @@ function handleGameEnd(game) {
     });
     return;
   }
-  const result = recordResult(game);
+  const result = await recordResult(game);
+  if (app.game !== game) {
+    return;
+  }
   const clean = game.errors === 0;
   const lines = [
     `Játékos: ${game.playerName}`,
     `Idő: ${formatTime(game.time)}`,
     `Hibák: ${game.errors} (kisiklás: ${game.derailments})`
   ];
-  if (result.rank !== null) {
-    lines.push(`Helyezés a dicsőséglistán: ${result.rank}.`);
-  }
-  if (!result.stored) {
+  if (result.where === 'server') {
+    lines.push(result.rank !== null
+      ? `Online dicsőséglista: ${result.rank}. hely.`
+      : 'Az eredmény az online listára került, de nem jutott be a legjobbak közé.');
+  } else if (result.where === 'local') {
+    lines.push(app.user
+      ? 'A szerver nem érhető el, az eredmény csak ezen a gépen került mentésre.'
+      : 'Vendégként az eredmény csak ezen a gépen kerül a listára. Jelentkezz be az online dicsőséglistához!');
+  } else {
     lines.push('Az eredményt nem sikerült elmenteni.');
   }
   showModal({
@@ -289,7 +542,7 @@ function frame(timestamp) {
     drawGame(context, game, timestamp, app.paused);
     renderHud(game, { paused: app.paused, notice: activeNotice(timestamp) });
     if (game.status !== 'running' && !app.endHandled) {
-      handleGameEnd(game);
+      handleGameEnd(game).catch((error) => console.error('Game end handling failed', error));
     }
   } catch (error) {
     console.error('Frame failed', error);
@@ -326,14 +579,25 @@ function handleBoardBrake(event) {
   }
 }
 
-function runAction(action, element) {
+async function runAction(action, element) {
   switch (action) {
     case 'load':
-      handleLoad();
+      await handleLoad();
       break;
     case 'board-tab':
       app.boardLevelId = element.dataset.level;
-      refreshBoard();
+      await refreshBoard();
+      break;
+    case 'auth-tab':
+      app.authMode = element.dataset.mode === 'register' ? 'register' : 'login';
+      renderAuthMode(app.authMode);
+      setAuthMessage('');
+      break;
+    case 'logout':
+      await handleLogout();
+      break;
+    case 'delete-save':
+      await handleDeleteSave();
       break;
     case 'pause':
       togglePause();
@@ -342,7 +606,7 @@ function runAction(action, element) {
       resetGame();
       break;
     case 'save':
-      saveGame();
+      await saveGame();
       break;
     case 'menu':
       returnToMenu();
@@ -352,7 +616,7 @@ function runAction(action, element) {
   }
 }
 
-function handleClick(event) {
+async function handleClick(event) {
   try {
     const target = event.target;
     if (!(target instanceof Element)) {
@@ -360,7 +624,7 @@ function handleClick(event) {
     }
     const actionElement = target.closest('[data-action]');
     if (actionElement) {
-      runAction(actionElement.dataset.action, actionElement);
+      await runAction(actionElement.dataset.action, actionElement);
       return;
     }
     if (target === canvas) {
@@ -386,13 +650,18 @@ function handleContextMenu(event) {
   }
 }
 
-function handleSubmit(event) {
+async function handleSubmit(event) {
   event.preventDefault();
   try {
-    handleStart();
+    const form = event.target;
+    if (form instanceof HTMLFormElement && form.matches('#auth-form')) {
+      await handleAuthSubmit();
+    } else {
+      handleStart();
+    }
   } catch (error) {
-    console.error('Starting the game failed', error);
-    setMenuMessage('A játék indítása nem sikerült.');
+    console.error('Form handling failed', error);
+    setMenuMessage('A művelet nem sikerült.');
   }
 }
 
@@ -405,7 +674,7 @@ function handleKeydown(event) {
   }
 }
 
-function init() {
+async function init() {
   try {
     canvas = select('#board');
     context = canvas.getContext('2d');
@@ -418,7 +687,9 @@ function init() {
     document.addEventListener('keydown', handleKeydown);
     select('#modal').addEventListener('cancel', (event) => event.preventDefault());
     showScreen('menu');
-    refreshBoard();
+    renderAuthMode(app.authMode);
+    await refreshSession();
+    await refreshBoard();
   } catch (error) {
     console.error('Initialization failed', error);
   }
