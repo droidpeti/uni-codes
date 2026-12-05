@@ -1,0 +1,119 @@
+1.
+
+Járjuk be szélességi bejárással az alábbi gráfot! A kiindulási csúcs legyen az 1-es. Jelöljük a 
+bejárási algoritmus lépéseit és adjuk meg a végső távolsági (𝑑) és szomszédsági (𝜋) 
+listákat!  
+
+1 -> 2, 3
+2 -> 3, 4, 5
+3 -> -
+4 -> 5
+5 -> 6
+6 -> 2
+                            distance      parent
+ Queue | Traversed      | 1 2 3 4 5 6 | 1 2 3 4 5 6
+ 1     | 1              | 0           | -
+ 2 3   | 1 2 3          |   1 1       |   1 1
+ 4 5   | 1 2 3 4 5      |       2 2   |       2 2
+ 6     | 1 2 3 4 5 6    |           3 |           5
+
+            1 2 3 4 5 6
+distance:   0 1 1 2 2 3
+parent:     - 1 1 2 2 5
+
+2.
+
+Szemléltessünk a Dijksra-algoritmus működését az alábbi a) gráfon, illetve a Bellman— 
+Ford-algoritmus működését a b) gráfon, ahogy megtalálják az 1-es csúcsból, mint 
+forrásból a többi csúcsba vezető legrövidebb utakat! Kövessük nyomon a távolságokat 
+tartalmazó 𝑑 és a szomszédságokat nyilvántartó 𝜋 tömbök tartalmának változását az 
+algoritmus futása során!   
+
+a)
+
+x -> edge distance
+
+1 -> 2 1, 3 3
+2 -> 3 1, 4 2, 5 4
+3 -> -
+4 -> 5 1
+5 -> 6 1
+6 -> 2 3
+
+              distance      parent
+ DONE       | 1 2 3 4 5 6 | 1 2 3 4 5 6
+ 1          | 0 1 3       | - 1 1
+ 1 2        |     2 3 5   |     2 2 2
+ 1 2 3      |             |
+ 1 2 3 4    |         4   |         4
+ 1 2 3 4 5  |           5 |           5
+
+            1 2 3 4 5 6
+distance:   0 1 2 3 4 5
+parent:     - 1 2 2 4 5
+
+b)
+
+1 -> 5 2, 8 3
+2 -> 4 2
+3 -> 7 -2
+4 -> -
+5 -> 3 3
+6 -> 5 -1, 7 2
+7 -> 2 -3, 4 2
+8 -> 6 -1, 7 1
+
+         distance                        parent
+   |    1   2   3   4   5   6   7   8 | 1 2 3 4 5 6 7 8
+1  |    0                             | -    
+1  |                    2           3 |         1     1
+5  |            5                     |     5
+8  |                        2   4     |           8 8
+6  |                    1             |         6
+5  |            4                     |     5
+3  |                            2     |             3
+7  |        -1      4                 |   7   7
+2  |                1                 |       2
+4  |                                  |
+
+            1  2 3 4 5 6 7 8
+distance:   0 -1 4 1 1 2 2 3
+parent:     -  7 5 2 6 8 3 1
+
+3.
+        
+ 2
+n
+    1   2   3   4   5   6   7   8
+ 1  0  -1   4   1   1   2   2   3
+ 2      0       2
+ 3     -5   0  -3          -2
+ 4              0
+ 5     -2   3   0   0       1
+ 6     -3   2  -1  -1   0   0
+ 7     -3      -1           0
+n8     -4   1  -2  -2  -1  -1   0
+
+ 2
+    
+    1   2   3   4   5   6   7   8
+ 1      8   8   8   8   8   8
+ 2      
+ 3      7       7
+ 4              
+ 5      7       7           3
+ 6      7   5   7           5
+ 7              2                 
+ 8      7   6   7   6       6
+
+4.
+
+(1, 2) = 1, (1, 4) = 5
+(2, 3) = 2, (2, 4) = 2, (2, 5) = 2
+(3, 5) = 4, (3, 6) = 5
+(4, 5) = 4
+(5, 6) = 2
+
+Prim
+
+
