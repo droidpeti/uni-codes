@@ -1,0 +1,406 @@
+1.
+
+Járjuk be szélességi bejárással az alábbi gráfot! A kiindulási csúcs legyen az 1-es. Jelöljük a 
+bejárási algoritmus lépéseit és adjuk meg a végső távolsági (𝑑) és szomszédsági (𝜋) 
+listákat! 
+
+Szélességi bejárás
+
+kezdés: 1
+
+1 -> 2, 3
+2 -> 3, 4, 5
+3 -> -
+4 -> 5
+5 -> 6
+6 -> 2
+
+                        distance      parent
+| Queue | Traversed   | 1 2 3 4 5 6 | 1 2 3 4 5 6 |
+| 1     | 1           | 0           | -           |
+| 2 3   | 1 2 3       |   1 1       |   1 1       |
+| 3 4 5 | 1 2 3 4 5   |       2 2   |       2 2   |
+| 4 5   | 1 2 3 4 5   |             |             |
+| 5     | 1 2 3 4 5   |             |             |
+| 6     | 1 2 3 4 5 6 |           3 |           5 |
+
+          1  2  3  4  5  6
+distance: 0, 1, 1, 2, 2, 3
+parent:   -, 1, 1, 2, 2, 5
+
+2.
+
+Szemléltessünk a Dijksra-algoritmus működését az alábbi a) gráfon, illetve a Bellman— 
+Ford-algoritmus működését a b) gráfon, ahogy megtalálják az 1-es csúcsból, mint 
+forrásból a többi csúcsba vezető legrövidebb utakat! Kövessük nyomon a távolságokat 
+tartalmazó 𝑑 és a szomszédságokat nyilvántartó 𝜋 tömbök tartalmának változását az 
+algoritmus futása során!   
+
+a)
+
+x -> edge distance
+
+1 -> 2 1, 3 3
+2 -> 3 1, 4 2, 5 4
+3 -> -
+4 -> 5 1
+5 -> 6 1
+6 -> 2 3
+
+                   distance       parent
+| DONE         | 1 2 3 4 5 6 | 1 2 3 4 5 6 |
+| 1            | 0 1 3       | - 1 1       |
+| 1 2          |     2 2 4   |     2 2 2   |
+| 1 2 3        |             |             |
+| 1 2 3 4      |         3   |         4   |
+| 1 2 3 4 5    |           4 |           5 |
+| 1 2 3 4 5 6  | 0 1 2 2 3 4 | - 1 2 2 4 5 |
+
+b)
+
+1 -> 5 2, 8 3
+2 -> 4 2
+3 -> 7 -2
+4 -> -
+5 -> 3 3
+6 -> 5 -1, 7 2
+7 -> 2 -3, 4 2
+8 -> 6 -1, 7 1
+
+       distance             parent
+  | 1 2 3 4 5 6 7 8 | 1 2 3 4 5 6 7 8 |
+1.| 0               | -               |
+2.|         2     3 |         1     1 |
+3.|     5           |     5           |
+4.|           2 4   |           8 8   |
+5.|     4   1       |         6       |
+6.|             2   |             3   |
+7.|   -1  4         |   7   7         |
+8.|       1         |       2         |
+  
+
+            1   2   3   4   5   6   7   8
+distance:   0   -1  4   1   1   2   2   3
+parent:     -   7   5   2   6   8   3   1 
+
+3.
+
+Szemléltessük a Floyd algoritmus működését a 2. feladat b) gráfján! Adjuk meg az iterációs 
+lépésekben adódó F  távolsági és P szomszédsági mátrixokat!   
+
+1 -> 5 2, 8 3
+2 -> 4 2
+3 -> 7 -2
+4 -> -
+5 -> 3 3
+6 -> 5 -1, 7 2
+7 -> 2 -3, 4 2
+8 -> 6 -1, 7 1
+
+F0      n
+        1   2   3   4   5   6   7   8
+    n1  0   -   -   -   2   -   -   3
+     2  -   0   -   2   -   -   -   -   
+     3  -   -   0   -   -   -   -2  -
+     4  -   -   -   0   -   -   -   -  
+     5  -   -   3   -   0   -   -   -
+     6  -   -   -   -   -1  0   2   -
+     7  -   -3  -   2   -   -   0   -
+     8  -   -   -   -   -   -1  1   0
+
+P0
+        1   2   3   4   5   6   7   8
+     1  -   -   -   -   -   -   -   -  
+     2  -   -   -   -   -   -   -   -
+     3  -   -   -   -   -   -   -   -
+     4  -   -   -   -   -   -   -   -
+     5  -   -   -   -   -   -   -   -
+     6  -   -   -   -   -   -   -   -
+     7  -   -   -   -   -   -   -   -
+     8  -   -   -   -   -   -   -   -
+
+F1          n
+        1   2   3   4   5   6   7   8
+     1  0   -   -   -   2   -   -   3
+    n2  -   0   -   2   -   -   -   -   
+     3  -   -   0   -   -   -   -2  -
+     4  -   -   -   0   -   -   -   -  
+     5  -   -   3   -   0   -   -   -
+     6  -   -   -   -   -1  0   2   -
+     7  -   -3  -   -1  -   -   0   -
+     8  -   -   -   -   -   -1  1   0
+
+P1
+        1   2   3   4   5   6   7   8
+     1  -   -   -   -   -   -   -   -  
+     2  -   -   -   -   -   -   -   -
+     3  -   -   -   -   -   -   -   -
+     4  -   -   -   -   -   -   -   -
+     5  -   -   -   -   -   -   -   -
+     6  -   -   -   -   -   -   -   -
+     7  -   -   -   2   -   -   -   -
+     8  -   -   -   -   -   -   -   -
+
+F2              n
+        1   2   3   4   5   6   7   8
+     1  0   -   -   -   2   -   -   3
+     2  -   0   -   2   -   -   -   -   
+    n3  -   -   0   -   -   -   -2  -
+     4  -   -   -   0   -   -   -   -  
+     5  -   -   3   -   0   -   1   -
+     6  -   -   -   -   -1  0   2   -
+     7  -   -3  -   -1  -   -   0   -
+     8  -   -   -   -   -   -1  1   0
+
+P2
+        1   2   3   4   5   6   7   8
+     1  -   -   -   -   -   -   -   -  
+     2  -   -   -   -   -   -   -   -
+     3  -   -   -   -   -   -   -   -
+     4  -   -   -   -   -   -   -   -
+     5  -   -   -   -   -   -   3   -
+     6  -   -   -   -   -   -   -   -
+     7  -   -   -   2   -   -   -   -
+     8  -   -   -   -   -   -   -   -
+
+F3                  n
+        1   2   3   4   5   6   7   8
+     1  0   -   -   -   2   -   -   3
+     2  -   0   -   2   -   -   -   -   
+     3  -   -   0   -   -   -   -2  -
+    n4  -   -   -   0   -   -   -   -  
+     5  -   -   3   -   0   -   1   -
+     6  -   -   -   -   -1  0   2   -
+     7  -   -3  -   -1  -   -   0   -
+     8  -   -   -   -   -   -1  1   0
+
+P3
+        1   2   3   4   5   6   7   8
+     1  -   -   -   -   -   -   -   -  
+     2  -   -   -   -   -   -   -   -
+     3  -   -   -   -   -   -   -   -
+     4  -   -   -   -   -   -   -   -
+     5  -   -   -   -   -   -   3   -
+     6  -   -   -   -   -   -   -   -
+     7  -   -   -   2   -   -   -   -
+     8  -   -   -   -   -   -   -   -
+
+F4                      n
+        1   2   3   4   5   6   7   8
+     1  0   -   5   -   2   -   3   3
+     2  -   0   -   2   -   -   -   -   
+     3  -   -   0   -   -   -   -2  -
+     4  -   -   -   0   -   -   -   -  
+    n5  -   -   3   -   0   -   1   -
+     6  -   -   2   -   -1  0   0   -
+     7  -   -3  -   -1  -   -   0   -
+     8  -   -   -   -   -   -1  1   0
+
+P4
+        1   2   3   4   5   6   7   8
+     1  -   -   5   -   -   -   5   -  
+     2  -   -   -   -   -   -   -   -
+     3  -   -   -   -   -   -   -   -
+     4  -   -   -   -   -   -   -   -
+     5  -   -   -   -   -   -   3   -
+     6  -   -   5   -   -   -   5   -
+     7  -   -   -   2   -   -   -   -
+     8  -   -   -   -   -   -   -   -
+
+F5                          n
+        1   2   3   4   5   6   7   8
+     1  0   -   5   -   2   -   3   3
+     2  -   0   -   2   -   -   -   -   
+     3  -   -   0   -   -   -   -2  -
+     4  -   -   -   0   -   -   -   -  
+     5  -   -   3   -   0   -   1   -
+    n6  -   -   2   -   -1  0   0   -
+     7  -   -3  -   -1  -   -   0   -
+     8  -   -   1   -   -2  -1  -1  0
+
+P5
+        1   2   3   4   5   6   7   8
+     1  -   -   5   -   -   -   5   -  
+     2  -   -   -   -   -   -   -   -
+     3  -   -   -   -   -   -   -   -
+     4  -   -   -   -   -   -   -   -
+     5  -   -   -   -   -   -   3   -
+     6  -   -   5   -   -   -   5   -
+     7  -   -   -   2   -   -   -   -
+     8  -   -   6   -   6   -   6   -
+
+F6                              n
+        1   2   3   4   5   6   7   8
+     1  0   0   5   2   2   -   3   3
+     2  -   0   -   2   -   -   -   -   
+     3  -   -5  0   -3  -   -   -2  -
+     4  -   -   -   0   -   -   -   -  
+     5  -   -2  3   0   0   -   1   -
+     6  -   -3  2   -1  -1  0   0   -
+    n7  -   -3  -   -1  -   -   0   -
+     8  -   -4  1   -2  -2  -1  -1  0
+
+P6
+        1   2   3   4   5   6   7   8
+     1  -   7   5   7   -   -   5   -  
+     2  -   -   -   -   -   -   -   -
+     3  -   7   -   7   -   -   -   -
+     4  -   -   -   -   -   -   -   -
+     5  -   7   -   7   -   -   3   -
+     6  -   7   5   7   -   -   5   -
+     7  -   -   -   2   -   -   -   -
+     8  -   7   6   7   6   -   6   -
+
+F7                                  n
+        1   2   3   4   5   6   7   8
+     1  0   -1  4   1   1   2   2   3
+     2  -   0   -   2   -   -   -   -   
+     3  -   -5  0   -3  -   -   -2  -
+     4  -   -   -   0   -   -   -   -  
+     5  -   -2  3   0   0   -   1   -
+     6  -   -3  2   -1  -1  0   0   -
+     7  -   -3  -   -1  -   -   0   -
+    n8  -   -4  1   -2  -2  -1  -1  0
+
+P7
+        1   2   3   4   5   6   7   8
+     1  -   8   8   8   8   8   8   -  
+     2  -   -   -   -   -   -   -   -
+     3  -   7   -   7   -   -   -   -
+     4  -   -   -   -   -   -   -   -
+     5  -   7   -   7   -   -   3   -
+     6  -   7   5   7   -   -   5   -
+     7  -   -   -   2   -   -   -   -
+     8  -   7   6   7   6   -   6   -
+
+4.  Szemléltessünk a Prim-, illetve a Kruskal-algoritmus működését az alábbi gráfon, ahogy 
+elindulva felépítik a gráf egy minimális költségű feszítőfáját! A Prim-algoritmus esetében 
+induljunk az 1-es csúcsból!
+
+       1     2
+    1 --- 2 --- 3
+    |   / |   / |
+   5| 2/ 2| 4/  | 5
+    | /   | /   |
+    4/--- 5/--- 6
+       4     2
+
+(1, 2) = 1, (1, 4) = 5
+(2, 3) = 2, (2, 4) = 2, (2, 5) = 2
+(3, 5) = 4, (3, 6) = 5
+(4, 5) = 4
+(5, 6) = 2
+
+Prím
+
+    | Edges         | Vertexes                      |   Chosen
+0.  | 1             | 1-2, 1-4                      | -
+1.  | 1, 2          | 1-4, 2-3, 2-4, 2-5            | 1-2
+2.  | 1, 2, 3       | 1-4, 2-4, 2-5, 3-5, 3-6       | 2-3
+3.  | 1, 2, 3, 4    | 1-4, 2-5, 3-5, 3-6, 4-5       | 2-4
+4.  | 1, 2, 3, 4, 5 | 1-4, 3-5, 3-6, 4-5, 5-6       | 2-5
+5.  | 1, 2, 3, 4, 5 | 1-4, 3-5, 3-6, 4-5            | 5-6
+
+Feszítőfa: 1-2, 2-3, 2-4, 2-5, 5-6
+Költség: 9
+
+Kruskal
+
+    | Inspected edge    | Components                | Decision
+0.  | 1-2 (1)           | {1,2}, {3}, {4}, {5}, {6} | Add
+1.  | 2-3 (2)           | {1, 2, 3}, {4}, {5}, {6}  | Add
+2.  | 2-4 (2)           | {1, 2, 3, 4}, {5}, {6}    | Add
+3.  | 2-5 (2)           | {1, 2, 3, 4, 5}, {6}      | Add
+4.  | 5-6 (2)           | {1, 2, 3, 4, 5, 6}        | Add
+5.  | 3-5 (4)           | {1, 2, 3, 4, 5, 6}        | Remove
+6.  | 3-5 (4)           | {1, 2, 3, 4, 5, 6}        | Remove
+7.  | 4-5 (5)           | {1, 2, 3, 4, 5, 6}        | Remove
+8.  | 1-4 (5)           | {1, 2, 3, 4, 5, 6}        | Remove
+9.  | 3-6 (5)           | {1, 2, 3, 4, 5, 6}        | Remove
+
+5.  Tömörítse az alábbi 8-bites karaktersorozatot a Lempel-Ziv-Welch-módszerrel! Álljon a szótár 
+az x, y, z betűkből (Σ={𝑥,𝑦,𝑧}), a szavak kódjai pedig 12-bites pozitív egészek növekvő 
+sorrendben. Adja meg a szótárt és a tömörítés eredményeként kapott kódsorozatot. 
+xyxyxyzzzzzzxyyzxzxy 
+
+Word    |   Code
+  X     |     1
+  Y     |     2
+  Z     |     3
+  XY    |     4
+  YX    |     5
+  XYX   |     6
+  XYZ   |     7
+  ZZ    |     8
+  ZZZ   |     9
+  ZZZX  |     A
+  XYY   |     B
+  YZ    |     C
+  ZX    |     D
+  XZ    |     E
+  ZXY   |     F
+
+
+    a   |   B   |   dictionary  |   output
+x(1)    | y(2)  |   xy          |   1           Add XY to the dictionary with code 4
+y(2)    | x(3)  |   yx          |   2
+x(3)    | y(4)  |   xy          |
+xy(3-4) | x(5)  |   xyx         |   4
+x(5)    | y(6)  |   xy          |
+xy(5-6) | z(7)  |   xyz         |   4
+z(7)    | z(8)  |   zz          |   3
+z(8)    | z(9)  |   zz          |   
+zz(8-9) | z(10) |   zzz         |   8
+z(10)   | z(11) |   zz          |
+zz      | z(12) |   zzz         |
+zzz     | x(13) |   zzzx        |   9
+x(13)   | y(14) |   xy          |
+xy      | y(15) |   xyy         |   4
+y(15)   | z(16) |   yz          |   2
+z(16)   | x(17) |   zx          |   3
+x(17)   | z(18) |   xz          |   1
+z(18)   | x(19) |   zx          |
+zx      | y(20) |   zxy         |
+zxy     | -     |               |   F
+
+output: 12443894231F
+
+6.  Adott az alábbi 𝑆 szöveg és 𝑀 minta. Szemléltesse a gyorskeresés (quicksearch) algoritmus 
+működését! Adja mega SHIFT vektor értékeit! Rajzolja le a szöveg alá a minta eltolásait és 
+adja meg, hogy pontosan hány összehasonlítást végez az algoritmus! Összehasonlításnak 
+tekintse a minta és szöveg egy—egy karakterének az összehasonlítását!  
+  
+𝑆 = „BABALABABATIBABABAKI” és 𝑀 = „ABABAKI”.  
+
+s       |   A B L T I K
+Shift[s]|
+
+m = 7
+
+       A B L T I K
+       8 8 8 8 8 8
+A 1  | 7
+B 2  |   6
+A 3  | 5
+B 4  |   4
+A 5  | 3
+K 6  |           2
+I 7  |         1
+
+s       |   A B L T I K
+Shift[s]|   3 4 8 8 1 2
+
+BABALABABATIBABABAKI
+ABABAKI|
+_
+x      A -> Shift[A] = 3
+   ABABAKI|
+   __
+    x     T -> Shift[T] = 8
+           ABABAKI|
+           _
+           x      K -> Shift[K] = 2
+             ABABAKI|
+             _______
+
+11 összehasonlítás
